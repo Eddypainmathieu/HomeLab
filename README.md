@@ -1,8 +1,8 @@
 # Mon homelab Proxmox
 
-Je m’appelle Eddy PAIN et je recherche un poste comme administrateur systèmes et réseaux, technicien support N+1 N+2 ou une alternance en cybersécurité.
+Je m’appelle Eddy PAIN et je recherche un poste comme administrateur systèmes et réseaux, technicien support N1/N2, ou une alternance en cybersécurité.
 
-Ce dépôt présente le labo que j’ai monté pour pratiquer : La virtualisation, le réseau, la supervision, la sécurité et la résolution de pannes.
+Ce dépôt présente le labo que j’ai monté pour pratiquer La virtualisation, le réseau, la supervision, la sécurité et la résolution de pannes.
 
 ## Compétences mises en pratique
 
