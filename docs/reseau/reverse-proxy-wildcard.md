@@ -75,7 +75,7 @@ un seul.
 derrière `192.168.1.88`. Ça fonctionne avec la règle LAN par défaut — mais ça se vérifie,
 ça ne se suppose pas.
 
-**3. Ton PC est sur le segment Bbox** (`192.168.1.147`), pas sur le LAN pfSense. Il joint
+**3. Le PC d’administration est sur le segment Bbox** (`192.168.1.147`), pas sur le LAN pfSense. Il joint
 déjà `192.168.2.153` aujourd'hui, donc la route existe ; reste à confirmer qu'elle vaut
 aussi pour `.155`.
 
@@ -150,7 +150,7 @@ port 80 vers l'extérieur.
 | Option | Coût annuel indicatif | Remarque |
 |---|---|---|
 | **Cloudflare Registrar** *(recommandé)* | prix coûtant, ≈ 10 $ pour un `.com` | Aucune marge appliquée. La zone est automatiquement chez Cloudflare, jeton API en deux clics. Vérifier la disponibilité du TLD voulu. |
-| **OVH** + délégation NS vers Cloudflare | ≈ 9 € pour un `.fr` | Si tu tiens à un `.fr` : acheter chez OVH, puis pointer les serveurs de noms vers Cloudflare pour bénéficier de la même API. |
+| **OVH** + délégation NS vers Cloudflare | ≈ 9 € pour un `.fr` | Pour garder un `.fr` : acheter chez OVH, puis pointer les serveurs de noms vers Cloudflare pour bénéficier de la même API. |
 | OVH seul | idem | L'API OVH fonctionne aussi avec NPM, mais la génération des clés est nettement plus pénible que le jeton Cloudflare. |
 
 > Le nom choisi n'a pas à ressembler aux noms internes. `hrux.lan` (pfSense) et
@@ -184,7 +184,7 @@ Noter le jeton : il ne sera plus jamais affiché.
 | Champ | Valeur |
 |---|---|
 | Domain Names | `<DOMAINE>` **et** `*.<DOMAINE>` *(les deux, valider chaque saisie par Entrée)* |
-| Email Address | ton adresse |
+| Email Address | adresse de contact |
 | **Use a DNS Challenge** | ✅ |
 | DNS Provider | `Cloudflare` |
 | Credentials File Content | `dns_cloudflare_api_token = <le jeton>` |
@@ -210,7 +210,7 @@ pct exec 105 -- tail -n 50 /var/log/letsencrypt/letsencrypt.log
 
 > **Aucun port n'a besoin d'être ouvert à ce stade.** La validation DNS-01 se fait
 > entièrement par l'API Cloudflare : Let's Encrypt lit un enregistrement `TXT`, il ne
-> contacte jamais ton serveur. C'est ce qui permet d'obtenir un certificat valide pour
+> contacte jamais le serveur. C'est ce qui permet d'obtenir un certificat valide pour
 > `sonarr.exemple.fr` alors que ce service ne sera jamais joignable depuis internet.
 
 Le renouvellement est automatique (tous les 60 jours), sans intervention.
@@ -306,15 +306,15 @@ Websockets activés côté NPM pour que les tableaux de bord en direct fonctionn
 **Prometheus (9090) n'a aucune authentification.** Son interface donne accès à toutes les
 métriques de l'infrastructure et à un formulaire d'exécution de requêtes. L'Access List du
 §8 n'est pas une précaution ici, c'est **la seule chose qui le protège**. Même remarque, en
-plus discret, pour `pve_exporter` : il expose la configuration de tes VM.
+plus discret, pour `pve_exporter` : il expose la configuration des VM.
 
 **ntfy (port 80)** est le cas à trancher séparément. C'est un service de notifications
-push : son intérêt suppose qu'il soit joignable depuis l'extérieur, sinon ton téléphone ne
+push : son intérêt suppose qu'il soit joignable depuis l'extérieur, sinon le téléphone ne
 reçoit rien hors du réseau.
 
 > ⚠️ **Un ntfy auto-hébergé est ouvert par défaut** : sans configuration, n'importe qui
 > connaissant — ou devinant — le nom d'un *topic* peut le lire **et y publier**. Exposé tel
-> quel, il devient un relais de spam ouvert et une fuite de tes alertes.
+> quel, il devient un relais de spam ouvert et une fuite des alertes.
 >
 > Avant tout enregistrement DNS public, dans `/etc/ntfy/server.yml` :
 >
@@ -360,7 +360,7 @@ Un seul enregistrement wildcard suffit : tout nouveau service ajouté dans NPM s
 immédiatement résolu, sans retoucher au DNS.
 
 > ⚠️ **Le même piège que pour `exemple-fai.fr`.** Créer la zone `<DOMAINE>` rend Technitium
-> **autoritaire pour tout le domaine**. Si un jour tu héberges autre chose sur ce domaine
+> **autoritaire pour tout le domaine**. Si un jour le domaine héberge autre chose sur ce domaine
 > (un site chez un hébergeur, une adresse e-mail, un enregistrement `MX`), il faudra
 > recréer ces enregistrements ici aussi, sinon ils cesseront de se résoudre à la maison.
 > Tant que le domaine ne sert qu'à ça, aucun risque.
@@ -397,7 +397,7 @@ frappe.
 > interdisent toujours de diffuser de la vidéo hébergée ailleurs que chez eux à travers
 > leur CDN — la refonte de 2023 a supprimé la vieille distinction « HTML / non-HTML », mais
 > a maintenu la restriction sur les gros fichiers et la vidéo tierce. S'y ajoute la limite
-> de 100 Mo par requête du plan gratuit. Le nuage orange masquerait aussi ton IP au prix
+> de 100 Mo par requête du plan gratuit. Le nuage orange masquerait aussi l’IP au prix
 > d'une latence et d'un risque de coupure. **Cloudflare sert ici de registrar et de DNS,
 > pas de CDN.**
 
@@ -412,7 +412,7 @@ L'IP de la Bbox change. pfSense sait mettre Cloudflare à jour tout seul :
 | Service Type | `Cloudflare` |
 | Interface to monitor | `WAN` |
 | Hostname | `jellyfin` + `<DOMAINE>` |
-| Username | ton e-mail Cloudflare |
+| Username | e-mail du compte Cloudflare |
 | Password | le jeton API |
 | **Verify SSL Peer** | ✅ |
 
@@ -453,7 +453,7 @@ créée en même temps.
 > si l'option est cochée, la redirection est muette — les paquets sont jetés avant même
 > d'atteindre la règle NAT. `Interfaces` → `WAN` → décocher `Block private networks`.
 >
-> Étant donné que ton PC en `192.168.1.147` joint déjà `192.168.2.153`, l'option est
+> Étant donné que le PC en `192.168.1.147` joint déjà `192.168.2.153`, l'option est
 > vraisemblablement **déjà décochée**. À confirmer d'un coup d'œil plutôt qu'à supposer :
 > c'est trente secondes contre une heure de diagnostic.
 
@@ -495,7 +495,7 @@ atteint le proxy et connaît le nom. NPM sait filtrer par IP source :
 
 Appliquer cette liste à **tous** les hôtes marqués 🏠 dans le tableau du §5.
 
-> `10.0.0.0/24` est indispensable : sans lui, tu perdrais l'accès à Sonarr & co. depuis
+> `10.0.0.0/24` est indispensable : sans lui, on perdrait l’accès à Sonarr & co. depuis
 > l'extérieur *via le VPN*, ce qui est précisément le mode d'administration voulu.
 
 ### Avant d'exposer quoi que ce soit

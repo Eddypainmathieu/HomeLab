@@ -295,7 +295,7 @@ lvremove pve/vm-<id>-disk-0     # si nécessaire
 - [x] Nettoyage du NAS (169 Go → 47 Go)
 - [x] **Test de restauration réussi**
 - [ ] Configurer `Start at boot` + ordre de démarrage sur les 7 machines
-- [ ] Installer `qemu-guest-agent` dans pfsense
+- [x] Installer `qemu-guest-agent` dans pfsense
 - [ ] Après quelques semaines : `dmesg -T | grep -i usb` — des messages
       `reset high-speed USB device` ou `device disconnected` signaleraient un problème de
       câble ou d'alimentation

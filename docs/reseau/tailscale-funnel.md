@@ -4,7 +4,7 @@
 CT 105 `Nginx-proxy` (NPM dans Docker) — CT 101 `Trilium`.
 
 **Le besoin :** joindre Trilium depuis n'importe quel navigateur, y compris sur une machine
-où tu ne peux installer ni WireGuard ni client Tailscale. **Sans acheter de domaine, sans
+où il est impossible d’installer ni WireGuard ni client Tailscale. **Sans acheter de domaine, sans
 ouvrir un seul port sur la Bbox, et en gardant le reverse proxy comme point d'entrée
 unique.**
 
@@ -19,7 +19,7 @@ Elle s'y raccorde proprement le jour où `exemple.fr` sera acheté — voir §10
 ```
                      Internet (navigateur quelconque)
                            │
-                           │  TLS terminé sur TON nœud — les relais
+                           │  TLS terminé sur LE nœud — les relais
                            │  Tailscale ne transportent qu'un flux chiffré
                            ▼
                     ┌──────────────────────────┐
@@ -46,13 +46,13 @@ Elle s'y raccorde proprement le jour où `exemple.fr` sera acheté — voir §10
 Le nœud Tailscale est installé **dans le conteneur du reverse proxy**, pas dans celui de
 Trilium. Trois raisons :
 
-1. **Segmentation.** Le CT 101 est sur `192.168.1.x` — le même plan plat que `pve`, ton PC,
+1. **Segmentation.** Le CT 101 est sur `192.168.1.x` — le même plan plat que `pve`, le PC d’administration,
    Technitium et le monitoring. Y placer le processus qui parle à internet revient à poser
    la porte d'entrée dans le salon. Le CT 105 est derrière pfSense en `192.168.2.155`.
-2. **Point d'entrée unique**, principe du §1 de la procédure reverse proxy. Tu conserves
+2. **Point d'entrée unique**, principe du §1 de la procédure reverse proxy. On conserve
    les journaux `/data/logs/`, `Block Common Exploits`, et plus tard CrowdSec — sur le seul
    service réellement public.
-3. **Réversibilité.** Le jour où `exemple.fr` existe, tu ajoutes le vrai nom dans NPM et tu
+3. **Réversibilité.** Le jour où `exemple.fr` existe, on ajoute le vrai nom dans NPM et on
    coupes le funnel. Rien à toucher côté Trilium.
 
 ### Ce que ce montage ne remplace pas
@@ -110,7 +110,7 @@ Ce qu'il faut lire dans ce fichier :
 - `tag:pub` **n'apparaît nulle part en `src`** : le nœud ne peut initier aucune connexion
   vers le reste du tailnet. C'est toute la protection.
 - `nodeAttrs` n'autorise le funnel **que** pour `tag:pub`. La configuration par défaut de
-  Tailscale accorde `funnel` à `autogroup:member`, c'est-à-dire à tous tes futurs appareils
+  Tailscale accorde `funnel` à `autogroup:member`, c'est-à-dire à tous les futurs appareils
   — **il faut la retirer**, sinon n'importe quelle machine du tailnet pourra publier sur
   internet d'une seule commande.
 
@@ -140,7 +140,7 @@ certificat ne peut être délivré et le funnel refusera de démarrer.
 | **Tags** | `tag:pub` |
 
 > Le tag doit être posé **à l'inscription**. Un nœud enregistré sans tag appartiendrait à
-> ton utilisateur, hériterait de `autogroup:member` et pourrait joindre tout le tailnet —
+> l’utilisateur, hériterait de `autogroup:member` et pourrait joindre tout le tailnet —
 > exactement ce qu'on cherche à éviter. Bénéfice secondaire : **les nœuds taggés n'expirent
 > pas**, donc pas de coupure surprise dans six mois.
 
@@ -190,7 +190,7 @@ au §5.
 `Settings` → `Default Site` → **404 Page**
 
 Sans ça, toute requête portant un nom inconnu affiche la page « Congratulations » de NPM,
-qui annonce au monde entier quel logiciel tu fais tourner. Trente secondes, à faire une fois.
+qui annonce au monde entier quel logiciel tourne. Trente secondes, à faire une fois.
 
 ### 5.2 L'Access List — le vrai second facteur
 
@@ -240,7 +240,7 @@ automatiques.
 | HSTS | ❌ |
 
 > ⚠️ **Les deux réglages contre-intuitifs de toute la procédure.** Tailscale termine déjà
-> le TLS sur le nœud et te transmet du HTTP en clair sur `127.0.0.1:80`. Activer
+> le TLS sur le nœud et transmet du HTTP en clair sur `127.0.0.1:80`. Activer
 > `Force SSL` déclencherait une boucle de redirection infinie ; demander un certificat à
 > NPM serait redondant et échouerait, faute de pouvoir valider le domaine.
 
@@ -295,7 +295,7 @@ trustedReverseProxy=192.168.1.88
 > Sans ce réglage, Trilium ignore `X-Forwarded-Proto`, se croit en HTTP simple, et les
 > cookies de session se comportent mal au moment de la connexion.
 >
-> Si ton Trilium tourne en conteneur Docker, l'équivalent est la variable d'environnement
+> Si Trilium tourne en conteneur Docker, l'équivalent est la variable d'environnement
 > `TRILIUM_NETWORK_TRUSTEDREVERSEPROXY`.
 
 Redémarrer :
@@ -315,7 +315,7 @@ un unique champ de mot de passe.
 3. Section *Two-factor authentication* → **Set up** → scanner le QR code.
 4. Saisir le code de vérification → *Verify & continue*.
 5. **Conserver les 8 codes de récupération hors du serveur** (gestionnaire de mots de
-   passe, ou papier). Ils sont à usage unique et ce sont les seuls à pouvoir te sortir
+   passe, ou papier). Ils sont à usage unique et ce sont les seuls à pouvoir sortir
    d'une perte de téléphone.
 6. Se reconnecter.
 
@@ -348,7 +348,7 @@ pct exec 105 -- docker ps --format '{{.Names}}'
 pct exec 105 -- docker exec <nom_du_conteneur> tail -n 20 /data/logs/proxy-host-*_access.log
 ```
 
-Tu devrais y voir `127.0.0.1` comme adresse cliente pour toutes les requêtes. **C'est
+On doit y voir `127.0.0.1` comme adresse cliente pour toutes les requêtes. **C'est
 normal et c'est la confirmation du §5.2** : aucune information d'IP source ne remonte.
 
 ---
@@ -368,7 +368,7 @@ ceintures de sécurité supplémentaires : ce sont *les* protections.
 `127.0.0.1` (l'option PROXY protocol de Tailscale, qui préserverait l'IP source, n'existe
 qu'en mode TCP brut, incompatible avec un reverse proxy HTTP). Conséquence : le limiteur de
 débit de Trilium et un éventuel fail2ban travaillent sur un seau unique et global. Un
-attaquant acharné peut donc, au pire, t'en faire sortir toi-même — une gêne, pas une
+attaquant acharné peut donc, au pire, en bloquer l’accès au propriétaire — une gêne, pas une
 compromission.
 
 **La bande passante est bridée** et non configurable. Sans importance pour des notes ;

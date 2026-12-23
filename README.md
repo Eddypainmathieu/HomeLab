@@ -1,50 +1,26 @@
-# Homelab Proxmox : rapport d'infrastructure
+# Mon homelab Proxmox
 
-> État établi à partir des notes rédigées entre août et fin octobre 2026.
-> Les adresses publiques, secrets, clés et identifiants matériels sont volontairement omis.
+Je m’appelle Eddy PAIN et je recherche un poste comme administrateur systèmes et réseaux, technicien support N+1 N+2 ou une alternance en cybersécurité.
+
+Ce dépôt présente le labo que j’ai monté pour pratiquer : La virtualisation, le réseau, la supervision, la sécurité et la résolution de pannes.
 
 ## Compétences mises en pratique
 
-- **Virtualisation** : Proxmox VE, VM et conteneurs LXC, stockage, sauvegarde et restauration.
-- **Réseau** : pfSense, segmentation, NAT, DNS, VPN WireGuard.
-- **Supervision** : Prometheus, Grafana, SNMP, alertes.
-- **Sécurité** : labo isolé, kill switch, audit nmap et testssl.
-- **Dépannage** : diagnostic d’incidents et documentation.
+| Domaine | Réalisations |
+|---|---|
+| Systèmes | Proxmox VE, VM et conteneurs LXC, sauvegarde et restauration |
+| Réseau | pfSense, segmentation, NAT, DNS, VPN WireGuard |
+| Supervision | Prometheus, Grafana, SNMP, alertes Discord |
+| Cybersécurité | Labo Kali isolé, kill switch, audit avec nmap et testssl |
+| Support | Diagnostic d’incidents et rédaction de procédures |
 
-## Documentation
+## À lire en premier
 
-- [Sauvegardes VZDump, rétention, restauration](docs/proxmox/sauvegardes-disque-usb.md)
-- [Agent QEMU et clavier AZERTY sur pfSense](docs/reseau/pfsense-agent-qemu.md)
-- [Résolution DNS locale sous Windows (NRPT)](docs/reseau/dns-local-nrpt.md)
-- [Reverse proxy et certificat wildcard (conception)](docs/reseau/reverse-proxy-wildcard.md)
-- [Publication via Tailscale Funnel (conception)](docs/reseau/tailscale-funnel.md)
-- [Labo Kali isolé, VPN et kill switch](docs/securite/labo-kali-isole.md)
-- [Méthode d’audit réseau](docs/securite/audit-reseau.md)
-- [Analyse des résultats d’audit](docs/securite/analyse-audit.md)
-- [Supervision de Proxmox](docs/supervision/proxmox.md)
-- [Supervision du NAS en SNMP](docs/supervision/nas-snmp.md)
-- [Supervision du disque de sauvegarde](docs/supervision/disque-usb.md)
-- [Tableau de bord du trafic réseau](docs/supervision/trafic-reseau.md)
-- [Liens de services dans Jellyfin](docs/services/jellyfin-menu.md)
-- [Médias en français](docs/services/medias-en-francais.md)
-- [CPU saturé par le trickplay](docs/incidents/cpu-trickplay.md)
-- [NFS non monté après une coupure](docs/incidents/nfs-apres-coupure.md)
-- [Lecture saccadée et disque SMR](docs/incidents/lecture-saccadee.md)
-- [Grafana en panne : disque plein](docs/incidents/grafana-disque-plein.md)
+- [Grafana en panne : un disque plein derrière une erreur de connexion](docs/incidents/grafana-disque-plein.md)
+- [Labo Kali : détecter et corriger une fuite hors du VPN](docs/securite/labo-kali-isole.md)
+- [Vidéos illisibles après une coupure de courant](docs/incidents/nfs-apres-coupure.md)
 
-## Sommaire
-
-1. [Vue d'ensemble](#1-vue-densemble)
-2. [Inventaire](#2-inventaire)
-3. [Réseau et DNS](#3-réseau-et-dns)
-4. [Stockage et sauvegardes](#4-stockage-et-sauvegardes)
-5. [Services média](#5-services-média)
-6. [Supervision](#6-supervision)
-7. [Laboratoire Kali](#7-laboratoire-kali)
-8. [Accès distant et reverse proxy](#8-accès-distant-et-reverse-proxy)
-9. [Incidents et retours d'expérience](#9-incidents-et-retours-dexpérience)
-10. [Sécurité](#10-sécurité)
-11. [Feuille de route](#11-feuille-de-route)
+*Documentation rédigée avec l’aide d’un assistant IA à partir du travail réalisé sur mon labo. État à fin octobre 2026.*
 
 ## 1. Vue d'ensemble
 
@@ -69,7 +45,7 @@ flowchart TD
 |---|---|---|---|---|
 | 100 | pfSense 2.8.1 | VM | Pare-feu, routeur | WAN, LAN, LABO |
 | 101 | Trilium | LXC | Prise de notes | box |
-| 102 | Factorio | LXC | Serveur de jeu | non documenté |
+| 102 | Factorio | LXC | Serveur de jeu | box |
 | 103 | Mediaserver | LXC | Jellyfin et outils média | LAN |
 | 104 | Monitoring | LXC | Prometheus, Grafana, ntfy | box |
 | 105 | Nginx-proxy | LXC | Nginx Proxy Manager (Docker) | LAN |
@@ -78,7 +54,7 @@ flowchart TD
 
 ### Ordre de démarrage recommandé
 
-pfSense, puis DNS, puis reverse proxy, puis les autres. Le Mediaserver attend 180 s pour laisser le NAS démarrer. L'application de ces réglages reste à confirmer.
+pfSense, puis DNS, puis reverse proxy, puis les autres. Le Mediaserver attend 180 s pour laisser le NAS démarrer.
 
 ### Gestion des 16 Go de RAM
 
@@ -174,8 +150,8 @@ Un audit du réseau (nmap, testssl) a été réalisé le 02/10/2026 avec un acc�
 |---|---|
 | VPN WireGuard personnel sur Proxmox | En service |
 | Nginx Proxy Manager | Installé |
-| Noms propres, certificat wildcard, split-horizon DNS | Procédure rédigée, domaine à acquérir |
-| Trilium via Tailscale Funnel, Basic Auth et TOTP | Procédure rédigée, déploiement à confirmer |
+| Noms propres, certificat wildcard, split-horizon DNS | Conception, domaine à acquérir |
+| Trilium via Tailscale Funnel, Basic Auth et TOTP | Conception |
 
 ## 9. Incidents et retours d'expérience
 
@@ -206,7 +182,7 @@ Le détail des résultats d'audit n'est pas publié.
 
 ## 11. Feuille de route
 
-- [ ] Appliquer le plan d'action de l'audit
+- [ ] Poursuivre le renforcement de la sécurité à la suite de l'audit
 - [ ] Protéger le pool LVM-thin (`thin_pool_autoextend_threshold = 80`)
 - [ ] Supprimer l'ancien instantané du CT 104
 - [ ] Vérifier la règle d'alerte « Disque Critique »
@@ -215,3 +191,24 @@ Le détail des résultats d'audit n'est pas publié.
 - [ ] Mettre en place le reverse proxy avec un nom de domaine
 - [ ] Refaire un test de restauration tous les 6 mois
 - [ ] Migrer les conteneurs Debian 12 vers Debian 13
+
+## Documentation
+
+- [Sauvegardes VZDump, rétention, restauration](docs/proxmox/sauvegardes-disque-usb.md)
+- [Agent QEMU et clavier AZERTY sur pfSense](docs/reseau/pfsense-agent-qemu.md)
+- [Résolution DNS locale sous Windows (NRPT)](docs/reseau/dns-local-nrpt.md)
+- [Reverse proxy et certificat wildcard (conception)](docs/reseau/reverse-proxy-wildcard.md)
+- [Publication via Tailscale Funnel (conception)](docs/reseau/tailscale-funnel.md)
+- [Labo Kali isolé, VPN et kill switch](docs/securite/labo-kali-isole.md)
+- [Méthode d’audit réseau](docs/securite/audit-reseau.md)
+- [Analyse des résultats d’audit](docs/securite/analyse-audit.md)
+- [Supervision de Proxmox](docs/supervision/proxmox.md)
+- [Supervision du NAS en SNMP](docs/supervision/nas-snmp.md)
+- [Supervision du disque de sauvegarde](docs/supervision/disque-usb.md)
+- [Tableau de bord du trafic réseau](docs/supervision/trafic-reseau.md)
+- [Liens de services dans Jellyfin](docs/services/jellyfin-menu.md)
+- [Médias en français](docs/services/medias-en-francais.md)
+- [CPU saturé par le trickplay](docs/incidents/cpu-trickplay.md)
+- [NFS non monté après une coupure](docs/incidents/nfs-apres-coupure.md)
+- [Lecture saccadée et disque SMR](docs/incidents/lecture-saccadee.md)
+- [Grafana en panne : disque plein](docs/incidents/grafana-disque-plein.md)
